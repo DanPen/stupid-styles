@@ -1,0 +1,164 @@
+@page {
+  size: A4;
+  margin: 0;
+}
+
+.print-view {
+  --paper: #fffdf7;
+  --ink: #1d1b18;
+  --rubric: #a8281e;
+  padding: 0 16px 48px;
+}
+
+.print-toolbar {
+  max-width: 210mm;
+  margin: 0 auto 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.print-toolbar label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+}
+
+.print-toolbar input {
+  accent-color: var(--accent);
+}
+
+.print-toolbar span {
+  flex: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.print-toolbar button {
+  padding: 6px 16px;
+  font: inherit;
+  font-weight: 550;
+  color: var(--bg);
+  background: var(--text);
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* The sheet is a fixed size, so narrow windows scroll it sideways. */
+.sheets {
+  overflow-x: auto;
+  display: grid;
+  gap: 32px;
+}
+
+/* Paper keeps its own colours in dark mode. */
+.sheet {
+  position: relative;
+  flex: none;
+  width: 210mm;
+  height: 297mm;
+  margin: 0 auto;
+  overflow: hidden;
+  font-family: 'EB Garamond Variable', Georgia, serif;
+  font-kerning: normal;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.12),
+    0 12px 40px rgb(0 0 0 / 0.14);
+}
+
+.print-toolbar kbd {
+  padding: 1px 6px;
+  font: inherit;
+  font-size: 11px;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+/* Drawn after the type, so the guides sit on top of it. */
+.grid-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(to top, rgb(0 140 255 / 0.45) 1px, transparent 1px);
+}
+
+.column-guide {
+  position: absolute;
+  background: rgb(230 0 126 / 0.05);
+  box-shadow: inset 0 0 0 1px rgb(230 0 126 / 0.45);
+}
+
+.rule {
+  position: absolute;
+  height: 0;
+  margin: 0;
+  border: 0;
+  border-top: 0.5px solid var(--ink);
+}
+
+/* One line of type. Capsize trims the box, so `top` is the top of the capitals. */
+.box {
+  position: absolute;
+  white-space: pre;
+}
+
+.box.centred {
+  text-align: center;
+}
+
+.box.caps,
+.box.accent-caps {
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  /* Tracking adds space after the last letter too; pull it back to stay centred. */
+  margin-right: -0.16em;
+}
+
+.box.accent-caps,
+.t-drop {
+  color: var(--rubric);
+}
+
+.t-small {
+  font-variant-numeric: oldstyle-nums;
+}
+
+@media print {
+  .screen-only,
+  .print-toolbar,
+  .grid-overlay {
+    display: none;
+  }
+
+  html,
+  body {
+    background: #fff;
+  }
+
+  .print-view {
+    padding: 0;
+  }
+
+  .sheets {
+    display: block;
+    overflow: visible;
+  }
+
+  .sheet {
+    margin: 0;
+    background: #fff;
+    box-shadow: none;
+    break-after: page;
+  }
+
+  .sheet:last-child {
+    break-after: auto;
+  }
+}

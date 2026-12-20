@@ -1,0 +1,73 @@
+{
+  "name": "stupid-styles",
+  "version": "0.1.0",
+  "description": "Write HTML, get typeset layout: React components that put every line of text on a baseline grid, with no spacing props and no DOM measuring.",
+  "keywords": [
+    "react",
+    "typography",
+    "baseline-grid",
+    "layout",
+    "capsize",
+    "pretext",
+    "ai"
+  ],
+  "license": "MIT",
+  "author": "DanPen",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DanPen/stupid-styles.git"
+  },
+  "homepage": "https://github.com/DanPen/stupid-styles#readme",
+  "bugs": "https://github.com/DanPen/stupid-styles/issues",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "lib"
+  ],
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./testing": {
+      "types": "./lib/testing.d.ts",
+      "default": "./lib/testing.js"
+    }
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "build:lib": "vite build --config vite.lib.config.ts && tsc -p tsconfig.lib.json",
+    "prepare": "npm run build:lib",
+    "lint": "oxlint",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "check:grid": "node tools/check-grid.mjs",
+    "test:e2e": "playwright test"
+  },
+  "peerDependencies": {
+    "react": ">=19"
+  },
+  "dependencies": {
+    "@capsizecss/core": "^4.1.4",
+    "@chenglou/pretext": "^1.0.0"
+  },
+  "devDependencies": {
+    "@capsizecss/metrics": "^4.5.0",
+    "@fontsource-variable/eb-garamond": "^5.3.1",
+    "@fontsource-variable/inter": "^5.3.2",
+    "@playwright/test": "^1.66.1",
+    "@types/hyphen": "^1.14.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "hyphen": "^1.14.1",
+    "oxlint": "^1.97.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.3",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,37 @@
+/* Step 4 of the README: paint only. Borders are shadows, so they add no height. */
+.readme-view {
+  display: flex;
+  justify-content: center;
+  padding: 32px 0;
+}
+
+.readme-screen {
+  background: var(--bg);
+  color: var(--text);
+  border-radius: 24px;
+  box-shadow: 0 0 0 1px var(--border);
+  overflow: hidden;
+}
+
+.readme-screen .card {
+  background: var(--surface);
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.readme-screen input {
+  background: var(--bg);
+  color: var(--text);
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.readme-screen button {
+  background: var(--accent);
+  color: white;
+  border-radius: 10px;
+}
+
+.readme-screen a {
+  color: var(--accent);
+}

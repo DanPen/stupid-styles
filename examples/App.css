@@ -1,0 +1,27 @@
+.views {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding: 20px 16px;
+}
+
+.views a {
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--muted);
+  text-decoration: none;
+  border-radius: 6px;
+}
+
+.views a[aria-current='page'] {
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+@media print {
+  .screen-only {
+    display: none;
+  }
+}
