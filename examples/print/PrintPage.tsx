@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { GRID, fonts, guides, prepareEssay, styles, stylesheet, timedLayoutEssay } from './layout'
-import { useGridToggle } from '../../src'
+import { Stage } from '../Stage'
 import './print.css'
 
 /** Pretext measures with canvas, so every face has to be loaded before it runs. */
@@ -20,29 +20,27 @@ function useFontsReady() {
 
 function PrintPage() {
   const ready = useFontsReady()
-  const [showGrid, setShowGrid] = useGridToggle()
 
   const prepared = useMemo(() => (ready ? prepareEssay() : null), [ready])
   const result = useMemo(() => (prepared ? timedLayoutEssay(prepared) : null), [prepared])
 
-  return (
-    <div className="print-view">
-      <style>{stylesheet}</style>
+  const count = result
+    ? `${result.lineCount} lines on ${result.pages.length} A4 ${result.pages.length === 1 ? 'page' : 'pages'}, laid out in ${result.ms < 1 ? 'under 1' : result.ms.toFixed(1)} ms.`
+    : 'Loading fonts…'
 
-      <div className="print-toolbar">
-        <label>
-          <input type="checkbox" checked={showGrid} onChange={(e) => setShowGrid(e.target.checked)} />
-          Show grid <kbd>G</kbd>
-        </label>
-        <span>
-          {result
-            ? `${result.lineCount} lines on ${result.pages.length} A4 ${result.pages.length === 1 ? 'page' : 'pages'}, laid out in ${result.ms < 1 ? 'under 1' : result.ms.toFixed(1)} ms`
-            : 'Loading fonts…'}
-        </span>
+  return (
+    <Stage
+      title="Print page"
+      note={`An A4 page in two justified columns, with a drop cap and every line on a 20px grid. ${count}`}
+      actions={
         <button type="button" onClick={() => window.print()}>
           Print
         </button>
-      </div>
+      }
+    >
+      {(showGrid) => (
+    <div className="print-view">
+      <style>{stylesheet}</style>
 
       <div className="sheets">
         {result?.pages.map((boxes, pageIndex) => (
@@ -84,6 +82,8 @@ function PrintPage() {
         ))}
       </div>
     </div>
+      )}
+    </Stage>
   )
 }
 

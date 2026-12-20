@@ -95,15 +95,19 @@ npm install
 npm run dev
 ```
 
-Five demos. Hit **G** in the first four and watch every baseline light up on
+Seven demos. Hit **G** in any of them and watch every baseline light up on
 the grid:
 
-- 📰 **Print page**: an A4 page, two justified columns, a drop cap. Hit
-  `Ctrl+P`. Yes, a web page. Yes, really.
-- 📱 **Mobile screen**: an app screen on a 4pt grid, tight as a drum.
 - 🧩 **Components**: the whole library on one page, zero sizes in the code.
-- ✍️ **README example**: the code above, live.
-- 🎛️ **Playground**: the two engines underneath, with sliders to break things.
+- 📱 **Mobile**: an app screen on a 4pt grid, tight as a drum.
+- 📊 **Dashboard**: stat cards, a table and a list. Squeeze the window and the
+  columns stack by arithmetic. No media queries.
+- 💸 **Pricing**: a balanced headline over three plans in cards of one height.
+- 💬 **Chat**: TEN THOUSAND messages, a handful in the page, and a scrollbar
+  that's right from frame one.
+- 📰 **Print**: an A4 page, two justified columns, a drop cap. Hit `Ctrl+P`.
+  Yes, a web page. Yes, really.
+- ✍️ **README**: the code above, live.
 
 ## HOW?!
 
@@ -238,12 +242,13 @@ not take `style`. Draw borders with `box-shadow`: a real border would add height
 | --- | --- | --- |
 | `Frame` | The root of a screen | `width`, `height`, `footer`, `grid` |
 | `Section` | A band between the page margins | |
-| `Surface` | A padded container, such as a card | |
-| `Columns` | Children side by side, equal widths | |
+| `Surface` | A padded container, such as a card | `footer` |
+| `Columns` | Children side by side, a gutter apart; they stack when too narrow | `joined` |
 | `Text` | A block of text | `variant`, `as`, `maxLines`, `balance`, `justify` |
 | `List` | A list with hanging markers | `variant`, `ordered` |
 | `Inline` | Strings and `Icon`s on one baseline, wrapping | `variant` |
 | `Icon` | An svg as tall as the capitals, inside `Inline` | |
+| `Tags` | A set of tags, evenly spaced, wrapping onto rows | `kind` |
 | `Split` | One line with text at each end | `variant`, `start`, `end` |
 | `Media` | An image or box of known shape | `ratio`, `as` |
 | `Divider` | A rule that takes no height | |
@@ -251,6 +256,10 @@ not take `style`. Draw borders with `box-shadow`: a real border would add height
 | `Field` | A labelled text input | `kind`, `label`, `help` |
 | `Table` | Rows of text in columns | `variant`, `headVariant`, `columns`, `rows` |
 | `VirtualList` | A long list that renders only what is in view | `items`, `render`, `height` |
+
+Text never ends on a stranded word if it can help it: when the last line of a
+block would be a word or two, the lines above give one up. There is nothing to
+turn on, and the block's height does not change.
 
 On `Text`: `balance` evens out line lengths (good for headings), `justify`
 sets flush on both sides with breaks chosen for the whole paragraph, and
@@ -353,11 +362,15 @@ src/                 the library
   VirtualList.tsx    long lists
   testing.ts         expectOnGrid, for end-to-end tests
 examples/            a Vite app that uses it
-  print/             an A4 page in two justified columns
+  Stage.tsx          the frame every example is shown in
+  register.ts        registers the examples' style sheets for type checking
+  gallery/           every component on one page
   mobile/            a phone screen on a 4pt grid
-  gallery/           every component on one page, with its own style sheet
+  dashboard/         stat cards, a table and a list, in columns that stack
+  pricing/           a marketing page with three plans
+  chat/              ten thousand messages in a virtual list
+  print/             an A4 page in two justified columns
   readme/            the example from this README, running
-  playground/        Capsize and Pretext on their own, with sliders
 e2e/                 Playwright tests: every example against its grid
 tools/               command-line grid check and screenshots
 ```

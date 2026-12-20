@@ -1,49 +1,49 @@
 import { useEffect, useState } from 'react'
-import Playground from './playground/Playground'
+import Chat from './chat/Chat'
+import Dashboard from './dashboard/Dashboard'
 import Gallery from './gallery/Gallery'
 import MobileScreen from './mobile/MobileScreen'
+import Pricing from './pricing/Pricing'
 import PrintPage from './print/PrintPage'
 import ReadmeExample from './readme/ReadmeExample'
+import './register'
 import './App.css'
 
 const VIEWS = [
-  { id: 'print', label: 'Print page' },
-  { id: 'mobile', label: 'Mobile screen' },
-  { id: 'gallery', label: 'Components' },
-  { id: 'readme', label: 'README example' },
-  { id: 'playground', label: 'Playground' },
-] as const
+  { id: 'gallery', label: 'Components', view: Gallery },
+  { id: 'mobile', label: 'Mobile', view: MobileScreen },
+  { id: 'dashboard', label: 'Dashboard', view: Dashboard },
+  { id: 'pricing', label: 'Pricing', view: Pricing },
+  { id: 'chat', label: 'Chat', view: Chat },
+  { id: 'print', label: 'Print', view: PrintPage },
+  { id: 'readme', label: 'README', view: ReadmeExample },
+]
 
-type ViewId = (typeof VIEWS)[number]['id']
-
-function viewFromHash(): ViewId {
+function viewFromHash() {
   const id = window.location.hash.slice(1)
-  return VIEWS.find((view) => view.id === id)?.id ?? 'print'
+  return VIEWS.find((view) => view.id === id) ?? VIEWS[0]
 }
 
 function App() {
-  const [view, setView] = useState<ViewId>(viewFromHash)
+  const [current, setCurrent] = useState(viewFromHash)
 
   useEffect(() => {
-    const onHashChange = () => setView(viewFromHash())
+    const onHashChange = () => setCurrent(viewFromHash())
     window.addEventListener('hashchange', onHashChange)
     return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
 
+  const View = current.view
   return (
     <>
       <nav className="views screen-only">
         {VIEWS.map(({ id, label }) => (
-          <a key={id} href={`#${id}`} aria-current={view === id ? 'page' : undefined}>
+          <a key={id} href={`#${id}`} aria-current={current.id === id ? 'page' : undefined}>
             {label}
           </a>
         ))}
       </nav>
-      {view === 'print' && <PrintPage />}
-      {view === 'mobile' && <MobileScreen />}
-      {view === 'gallery' && <Gallery />}
-      {view === 'readme' && <ReadmeExample />}
-      {view === 'playground' && <Playground />}
+      <View />
     </>
   )
 }

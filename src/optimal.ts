@@ -18,6 +18,9 @@ const SHRINK = 1 / 3
 const STRETCH = 1 / 2
 const MIN_SPACE = 1 - SHRINK
 const HYPHEN_PENALTY = 50
+/** A last line under this share of the measure is a runt, and costs as much as a line with holes in it. */
+const RUNT = 0.25
+const RUNT_PENALTY = 20000
 
 export type OptimalLine = {
   text: string
@@ -79,7 +82,8 @@ export function optimalLines(
 
   const badness = (line: ReturnType<typeof stats>, measure: number, last: boolean) => {
     const natural = line.words + line.gaps * spaceWidth
-    if (last) return natural > measure ? Infinity : 0
+    // The last line is set ragged, so it costs nothing, unless it would be a stranded word or two.
+    if (last) return natural > measure ? Infinity : natural < measure * RUNT ? RUNT_PENALTY : 0
     if (line.gaps === 0) {
       // A single word can't be stretched: it must fit, and pays for the hole it leaves.
       const slack = measure - natural

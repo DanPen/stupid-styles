@@ -58,6 +58,7 @@ export {
   Split,
   Surface,
   Table,
+  Tags,
 } from './components'
 export { useGridToggle, useType, useViewport, useWidth } from './context'
 export { blockHeight, layoutRuns, layoutText } from './layout'

@@ -1,0 +1,14 @@
+/* Paint only. */
+.dashboard {
+  background: var(--bg);
+}
+
+.dashboard .tile {
+  background: var(--surface);
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.dashboard .orders [role='columnheader'] {
+  color: var(--muted);
+}

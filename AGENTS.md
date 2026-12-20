@@ -23,7 +23,9 @@ convenient.
 4. **Hard to misuse.** A mistake should be a thrown error that says what to do
    instead, not a layout that is quietly off. Keep error messages that way.
 5. **Examples contain no sizes.** Screens in `examples/` are composition only;
-   their sizes live in their `ui.ts` style sheets.
+   their sizes live in their `ui.ts` style sheets. Each example has its own
+   folder, is shown inside `examples/Stage.tsx`, and adds its style sheet to
+   `examples/register.ts`.
 
 ## Checking your work
 

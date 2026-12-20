@@ -188,43 +188,76 @@ measures.set(Section, ({ children }: { children?: ReactNode }, { system, width }
   return { height: measureFlow(children, { system, width: width - margin * 2 }, 'Section'), spaceBefore: sectionGap }
 })
 
+type SurfaceProps = {
+  /**
+   * Content pinned to the bottom of the surface, such as a card's button. It matters when the
+   * surface is stretched to match a taller neighbour in `<Columns>`: the footers then line up.
+   */
+  footer?: ReactNode
+}
+
 /** A padded container, such as a card. */
-export function Surface<E extends ElementType = 'div'>(props: Polymorphic<E>) {
-  const { as, className, children, ...rest } = props
+export function Surface<E extends ElementType = 'div'>(props: Polymorphic<E, SurfaceProps>) {
+  const { footer, as, className, children, ...rest } = props
   const { system } = useType()
   const width = useKnownWidth('Surface')
+  const content = normalize(children, system, 'Surface')
   const Tag: ElementType = as ?? 'div'
   return (
     <Tag {...rest} className={classes(`${system.prefix}--surface`, className)}>
-      <WidthContext value={width - layoutOf(system).inset * 2}>{normalize(children, system, 'Surface')}</WidthContext>
+      <WidthContext value={width - layoutOf(system).inset * 2}>
+        {/* With a footer, the content takes up the slack, so the footer keeps its usual space above. */}
+        {footer === undefined ? content : <div className={`${system.prefix}--fill`}>{content}</div>}
+        {footer !== undefined && normalize(footer, system, 'Surface')}
+      </WidthContext>
     </Tag>
   )
 }
 
-measures.set(Surface, ({ children }: { children?: ReactNode }, { system, width }) => {
+measures.set(Surface, ({ footer, children }: SurfaceProps & { children?: ReactNode }, { system, width }) => {
   const { inset, gap } = layoutOf(system)
-  const content = measureFlow(children, { system, width: width - inset * 2 }, 'Surface')
+  const content = measureFlow([children, footer], { system, width: width - inset * 2 }, 'Surface')
   return { height: content + inset * 2, spaceBefore: gap }
 })
 
-/** Children side by side in columns of equal width. */
-export function Columns<E extends ElementType = 'div'>(props: Polymorphic<E>) {
-  const { as, className, children, ...rest } = props
+type ColumnsProps = {
+  /** Columns that touch, with no gutter between them: a segmented control, a tab bar. */
+  joined?: boolean
+}
+
+/** How wide each column is, and whether there is room for them side by side at all. */
+function columnLayout(system: AnySystem, width: number, count: number, joined?: boolean) {
+  const gutter = joined ? 0 : (system.layout?.gutter ?? 0)
+  const column = count === 0 ? width : (width - gutter * (count - 1)) / count
+  const stacked = !joined && count > 1 && column < (system.layout?.minColumn ?? 0)
+  return { column: stacked ? width : column, stacked }
+}
+
+/**
+ * Children side by side in columns of equal width, a gutter apart. When the
+ * columns would be narrower than the style sheet's `minColumn`, they stack.
+ */
+export function Columns<E extends ElementType = 'div'>(props: Polymorphic<E, ColumnsProps>) {
+  const { joined, as, className, children, ...rest } = props
   const { system } = useType()
   const width = useKnownWidth('Columns')
-  const count = Children.count(children)
+  const { column, stacked } = columnLayout(system, width, Children.count(children), joined)
+  const { prefix } = system
   const Tag: ElementType = as ?? 'div'
   return (
-    <Tag {...rest} className={classes(`${system.prefix}--columns`, className)}>
-      <WidthContext value={count === 0 ? width : width / count}>{children}</WidthContext>
+    <Tag {...rest} className={classes(stacked ? `${prefix}--stack` : `${prefix}--columns`, joined && `${prefix}--joined`, className)}>
+      <WidthContext value={column}>{children}</WidthContext>
     </Tag>
   )
 }
 
-measures.set(Columns, ({ children }: { children?: ReactNode }, { system, width }) => {
+measures.set(Columns, ({ joined, children }: ColumnsProps & { children?: ReactNode }, { system, width }) => {
   const cells = Children.toArray(children).filter(isValidElement)
-  const context = { system, width: cells.length === 0 ? width : width / cells.length }
-  const height = Math.max(0, ...cells.map((cell) => measureElement(cell, context).height))
+  const { column, stacked } = columnLayout(system, width, cells.length, joined)
+  const context = { system, width: column }
+  const height = stacked
+    ? measureFlow(cells, context, 'Columns')
+    : Math.max(0, ...cells.map((cell) => measureElement(cell, context).height))
   return { height, spaceBefore: layoutOf(system).gap }
 })
 
@@ -446,6 +479,71 @@ measures.set(Control, ({ kind }: { kind: string }, { system }) => ({
   spaceBefore: layoutOf(system).gap,
 }))
 
+type TagsProps = {
+  /** Which control from the style sheet gives the tags their height, text style and side padding. */
+  kind: ControlName
+  /** One string per tag. */
+  children: string | string[]
+}
+
+/** Breaks tags into rows. A tag is as wide as its text and its side padding. */
+function tagRows(labels: string[], kind: string, { system, width }: MeasureContext) {
+  const spec = system.controls[kind]
+  const gap = layoutOf(system).inlineGap
+  const rows: string[][] = [[]]
+  let used = 0
+  for (const label of labels) {
+    const tag = (layoutRuns(system.styles[spec.text], [{ text: label }], Infinity).lines[0]?.width ?? 0) + spec.paddingX * 2
+    const row = rows[rows.length - 1]
+    if (row.length > 0 && used + gap + tag > width) {
+      rows.push([label])
+      used = tag
+    } else {
+      used += (row.length > 0 ? gap : 0) + tag
+      row.push(label)
+    }
+  }
+  return rows
+}
+
+const labelsOf = (children: string | string[]) => (Array.isArray(children) ? children : [children])
+
+/**
+ * A set of tags, wrapping onto as many rows as it needs. The space between two
+ * tags is the same across a row as between rows.
+ */
+export function Tags({ kind, children, className }: TagsProps & { className?: string }) {
+  const { system, ready } = useType()
+  const width = useKnownWidth('Tags')
+  const { prefix } = system
+  const labels = labelsOf(children)
+  // Before the fonts load nothing can be measured, so everything goes on one row.
+  const rows = ready ? tagRows(labels, kind, { system, width }) : [labels]
+  return (
+    <div className={classes(`${prefix}--tags`, className)}>
+      <WidthContext value={undefined}>
+        {rows.map((row, i) => (
+          <span key={i}>
+            {row.map((label, j) => (
+              <span key={j} className={`${prefix}--control ${prefix}--control-${kind} ${prefix}--tag`}>
+                <Text variant={system.controls[kind].text as VariantName} as="span">
+                  {label}
+                </Text>
+              </span>
+            ))}
+          </span>
+        ))}
+      </WidthContext>
+    </div>
+  )
+}
+
+measures.set(Tags, ({ kind, children }: TagsProps, context) => {
+  const { gap, inlineGap } = layoutOf(context.system)
+  const rows = tagRows(labelsOf(children), kind, context).length
+  return { height: rows * context.system.controls[kind].height + (rows - 1) * inlineGap, spaceBefore: gap }
+})
+
 type FieldProps = {
   /** Which field from the style sheet: it fixes the box height and the text styles. */
   kind: FieldName
@@ -454,19 +552,22 @@ type FieldProps = {
   help?: string
 }
 
-/** A labelled text input. What is typed sits on the grid, like any other text. */
+/**
+ * A labelled text input. What is typed sits on the grid, like any other text.
+ * The label and the help text carry `data-type-part`, so CSS can paint them apart.
+ */
 export function Field(props: Polymorphic<'input', FieldProps>) {
   const { kind, label, help, className, children: _children, ...rest } = props
   const { system } = useType()
   const spec = system.fields[kind]
   return (
     <label className={classes(`${system.prefix}--field`, `${system.prefix}--field-${kind}`, className)}>
-      <Text variant={spec.label as VariantName} as="span">
+      <Text variant={spec.label as VariantName} as="span" data-type-part="label">
         {label}
       </Text>
       <input {...rest} />
       {help !== undefined && (
-        <Text variant={spec.label as VariantName} as="span">
+        <Text variant={spec.help as VariantName} as="span" data-type-part="help">
           {help}
         </Text>
       )}
@@ -476,10 +577,9 @@ export function Field(props: Polymorphic<'input', FieldProps>) {
 
 measures.set(Field, ({ kind, label, help }: { kind: string; label: string; help?: string }, { system, width }) => {
   const spec = system.fields[kind]
-  const style = system.styles[spec.label]
-  const lines = (text: string) => layoutRuns(style, [{ text }], width).height
-  const helpHeight = help === undefined ? 0 : spec.labelGap + lines(help)
-  return { height: lines(label) + spec.labelGap + spec.height + helpHeight, spaceBefore: layoutOf(system).gap }
+  const lines = (style: string, text: string) => layoutRuns(system.styles[style], [{ text }], width).height
+  const helpHeight = help === undefined ? 0 : spec.labelGap + lines(spec.help, help)
+  return { height: lines(spec.label, label) + spec.labelGap + spec.height + helpHeight, spaceBefore: layoutOf(system).gap }
 })
 
 // -------------------------------------------------------------------- table
@@ -489,6 +589,8 @@ type TableColumn = {
   /** Share of the width, relative to the other columns. Defaults to 1. */
   weight?: number
   align?: 'start' | 'end'
+  /** Cut this column's cells after this many lines, ending in an ellipsis. */
+  maxLines?: number
 }
 
 type TableProps = {
@@ -500,16 +602,18 @@ type TableProps = {
   rows: string[][]
 }
 
-function columnWidths(columns: TableColumn[], width: number) {
+/** The width of each column: its share of what is left once the gutters between columns are taken out. */
+function columnWidths(system: AnySystem, columns: TableColumn[], width: number) {
   const total = columns.reduce((sum, column) => sum + (column.weight ?? 1), 0)
-  return columns.map((column) => (width * (column.weight ?? 1)) / total)
+  const available = width - layoutOf(system).gutter * (columns.length - 1)
+  return columns.map((column) => (available * (column.weight ?? 1)) / total)
 }
 
 /** Rows of text in columns. Every cell is broken at its column's width, so rows land on the grid. */
 export function Table({ variant, headVariant = variant, columns, rows, className }: TableProps & { className?: string }) {
   const { system } = useType()
   const width = useKnownWidth('Table')
-  const widths = columnWidths(columns, width)
+  const widths = columnWidths(system, columns, width)
   const template = widths.map((w) => `${w}px`).join(' ')
   const row = (cells: string[], style: VariantName, key: number, header: boolean) => (
     <div key={key} role="row" className={`${system.prefix}--row`} style={{ gridTemplateColumns: template }}>
@@ -520,6 +624,7 @@ export function Table({ variant, headVariant = variant, columns, rows, className
             as="div"
             role={header ? 'columnheader' : 'cell'}
             data-align={column.align === 'end' ? 'end' : undefined}
+            maxLines={header ? undefined : column.maxLines}
           >
             {cells[i] ?? ''}
           </Text>
@@ -542,13 +647,21 @@ export function Table({ variant, headVariant = variant, columns, rows, className
 
 measures.set(Table, ({ variant, headVariant = variant, columns, rows }: TableProps, { system, width }) => {
   const { rowPadding, gap } = layoutOf(system)
-  const widths = columnWidths(columns, width)
-  const rowHeight = (cells: string[], style: string) =>
+  const widths = columnWidths(system, columns, width)
+  const rowHeight = (cells: string[], style: string, header: boolean) =>
     rowPadding * 2 +
-    Math.max(0, ...columns.map((_, i) => layoutRuns(system.styles[style], [{ text: cells[i] ?? '' }], widths[i]).height))
+    Math.max(
+      0,
+      ...columns.map((column, i) => {
+        const maxLines = header ? undefined : column.maxLines
+        return layoutRuns(system.styles[style], [{ text: cells[i] ?? '' }], widths[i], { maxLines }).height
+      }),
+    )
   const head = rowHeight(
     columns.map((column) => column.title),
     headVariant,
+    true,
   )
-  return { height: rows.reduce((total, cells) => total + rowHeight(cells, variant), head), spaceBefore: gap }
+  // The first row has no padding above it and the last none below.
+  return { height: rows.reduce((total, cells) => total + rowHeight(cells, variant, false), head) - rowPadding * 2, spaceBefore: gap }
 })

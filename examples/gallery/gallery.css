@@ -1,25 +1,4 @@
 /* Paint only. Every size and space comes from the style sheet in ui.ts. */
-.gallery {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-bottom: 64px;
-}
-
-.gallery-toggle {
-  align-self: flex-end;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 24px 12px;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.gallery-toggle input {
-  accent-color: var(--accent);
-}
-
 .gallery-page {
   background: var(--surface);
   color: var(--text);
@@ -48,11 +27,9 @@
   border-radius: 12px;
 }
 
-/* A chip is a shadow around the text: it paints, and takes no room. */
 .gallery-page .tags > span > span {
-  border-radius: 2px;
+  border-radius: 8px;
   background: color-mix(in srgb, var(--text) 7%, transparent);
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--text) 7%, transparent);
 }
 
 .gallery-page .card {

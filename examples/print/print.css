@@ -7,45 +7,7 @@
   --paper: #fffdf7;
   --ink: #1d1b18;
   --rubric: #a8281e;
-  padding: 0 16px 48px;
-}
-
-.print-toolbar {
-  max-width: 210mm;
-  margin: 0 auto 20px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 20px;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.print-toolbar label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--text);
-}
-
-.print-toolbar input {
-  accent-color: var(--accent);
-}
-
-.print-toolbar span {
-  flex: 1;
-  font-variant-numeric: tabular-nums;
-}
-
-.print-toolbar button {
-  padding: 6px 16px;
-  font: inherit;
-  font-weight: 550;
-  color: var(--bg);
-  background: var(--text);
-  border: 0;
-  border-radius: 6px;
-  cursor: pointer;
+  width: 100%;
 }
 
 /* The sheet is a fixed size, so narrow windows scroll it sideways. */
@@ -70,15 +32,6 @@
   box-shadow:
     0 1px 2px rgb(0 0 0 / 0.12),
     0 12px 40px rgb(0 0 0 / 0.14);
-}
-
-.print-toolbar kbd {
-  padding: 1px 6px;
-  font: inherit;
-  font-size: 11px;
-  color: var(--muted);
-  border: 1px solid var(--border);
-  border-radius: 4px;
 }
 
 /* Drawn after the type, so the guides sit on top of it. */
@@ -132,7 +85,6 @@
 
 @media print {
   .screen-only,
-  .print-toolbar,
   .grid-overlay {
     display: none;
   }
@@ -142,9 +94,6 @@
     background: #fff;
   }
 
-  .print-view {
-    padding: 0;
-  }
 
   .sheets {
     display: block;

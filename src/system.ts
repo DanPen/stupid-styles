@@ -38,13 +38,16 @@ export type LayoutSpec = {
   gap: number
   /** Width of the gutter that list markers hang in. */
   indent: number
-  /** Space between items on one line. */
+  /** Space between items on one line, and between the rows of a set of tags. */
   inlineGap: number
   /** Space above and below the text in a table row. */
   rowPadding: number
   /** Column guides for the grid overlay. */
   columns: number
+  /** Space between columns, and between the guides of the overlay. */
   gutter: number
+  /** The narrowest a column of `<Columns>` may get. Narrower than this, the columns stack. */
+  minColumn?: number
 }
 
 /** A fixed-height pressable: a label, optionally under an icon. Sizes in grid steps. */
@@ -65,8 +68,10 @@ export type FieldSpec<Name extends string> = {
   height: number
   /** The text style of what is typed. */
   text: Name
-  /** The text style of the label and of the help text. */
+  /** The text style of the label. */
   label: Name
+  /** The text style of the help text under the box. Defaults to the label's. */
+  help?: Name
   /** Space between the label and the box, and between the box and the help text. */
   labelGap: number
   /** Side padding inside the box. */
@@ -118,14 +123,14 @@ export type ResolvedStyle = {
 }
 
 export type ResolvedControl<Name extends string> = { text: Name; height: number; paddingX: number }
-export type ResolvedField<Name extends string> = { text: Name; label: Name; height: number; labelGap: number }
+export type ResolvedField<Name extends string> = { text: Name; label: Name; help: Name; height: number; labelGap: number }
 
 export type TypeSystem<Name extends string, Control extends string = never, Field extends string = never> = {
   grid: number
   prefix: string
   styles: Record<Name, ResolvedStyle>
   /** Resolved page geometry, in px (`columns` is a count). */
-  layout?: Record<keyof LayoutSpec, number>
+  layout?: Required<Record<keyof LayoutSpec, number>>
   controls: Record<Control, ResolvedControl<Name>>
   fields: Record<Field, ResolvedField<Name>>
   elements: ElementMap<Name>
@@ -273,14 +278,16 @@ export function defineStyles<Name extends string, Control extends string = never
     const inlineGap = px(spec.inlineGap, 'layout.inlineGap')
     const rowPadding = px(spec.rowPadding, 'layout.rowPadding')
     const gutter = px(spec.gutter, 'layout.gutter')
-    layout = { top, margin, sectionGap, inset, gap, indent, inlineGap, rowPadding, gutter, columns: spec.columns }
-    const blocks = ['surface', 'media', 'divider', 'columns', 'control', 'field', 'table', 'virtual'].map(cls)
+    const minColumn = px(spec.minColumn ?? 0, 'layout.minColumn')
+    layout = { top, margin, sectionGap, inset, gap, indent, inlineGap, rowPadding, gutter, minColumn, columns: spec.columns }
+    const blocks = ['surface', 'media', 'divider', 'columns', 'stack', 'control', 'field', 'table', 'virtual', 'tags'].map(cls)
     rules.push(
       locked(cls('frame'), { position: 'relative', ...column, ...bare }),
       locked(cls('body'), { flex: 1, ...column, margin: 0, padding: `${top}px 0 ${sectionGap}px` }),
       locked(cls('section'), { ...column, margin: 0, padding: `0 ${margin}px` }),
       locked(`${cls('section')}${later}`, { 'margin-top': `${sectionGap}px` }),
       locked(cls('surface'), { ...column, margin: 0, padding: `${inset}px`, border: 0 }),
+      locked(cls('fill'), { flex: 1, ...column, ...bare }),
       locked(`:is(${blocks.join(', ')})${later}`, { 'margin-top': `${gap}px` }),
       // One pixel tall and pulled back by one, so a rule takes no room and can't push anything down.
       locked(cls('divider'), {
@@ -298,8 +305,18 @@ export function defineStyles<Name extends string, Control extends string = never
       locked(`${cls('inline')} > span`, { display: 'flex', 'align-items': 'flex-start', 'column-gap': `${inlineGap}px`, ...bare }),
       locked(cls('icon'), { display: 'block', flex: 'none', ...bare }),
       locked(`${cls('icon')} > svg`, { display: 'block', width: '100%', height: '100%' }),
+      locked(`${cls('columns')}:not(${cls('joined')})`, { 'column-gap': `${gutter}px` }),
+      // Columns too narrow to sit side by side: one under the other, spaced like any other blocks.
+      locked(cls('stack'), { ...column, ...bare }),
+      // Tags sit the same distance apart across a row as the rows sit from each other.
+      locked(cls('tags'), { ...column, ...bare }),
+      locked(`${cls('tags')} > span`, { display: 'flex', 'align-items': 'flex-start', 'column-gap': `${inlineGap}px`, ...bare }),
+      locked(`${cls('tags')} > span${later}`, { 'margin-top': `${inlineGap}px` }),
       locked(cls('table'), { display: 'block', ...bare }),
-      locked(cls('row'), { display: 'grid', 'align-items': 'start', margin: 0, padding: `${rowPadding}px 0`, border: 0 }),
+      locked(cls('row'), { display: 'grid', 'align-items': 'start', 'column-gap': `${gutter}px`, margin: 0, padding: `${rowPadding}px 0`, border: 0 }),
+      // Like a block of text, a table runs from the capitals of its first row to the baseline of its last.
+      locked(`${cls('row')}:first-child`, { 'padding-top': 0 }),
+      locked(`${cls('row')}:last-child`, { 'padding-bottom': 0 }),
       locked(`${cls('row')} > [data-align="end"]`, { 'text-align': 'right' }),
       locked(`${cls('row')}${later}`, { 'box-shadow': '0 -1px 0 color-mix(in srgb, currentColor 16%, transparent)' }),
       // A classic scrollbar would take width nobody accounted for, so the list scrolls without one.
@@ -311,10 +328,11 @@ export function defineStyles<Name extends string, Control extends string = never
   rules.push(
     // Tops aligned, never centred: centring can land content on a half step.
     locked(cls('split'), { display: 'flex', 'justify-content': 'space-between', 'align-items': 'flex-start', ...bare }),
-    locked(cls('columns'), { display: 'grid', 'grid-auto-flow': 'column', 'grid-auto-columns': '1fr', 'align-items': 'start', ...bare }),
+    // Stretched, so cards in a row are one height: the tallest, which is on the grid like the rest.
+    locked(cls('columns'), { display: 'grid', 'grid-auto-flow': 'column', 'grid-auto-columns': '1fr', 'align-items': 'stretch', ...bare }),
     // Inside these, position comes from the container, not from the child's own space.
     locked(
-      `:is(${['split', 'control', 'columns', 'row'].map(cls).join(', ')}, ${cls('inline')} > span, ${cls('list')} > li) > *${later}`,
+      `:is(${['split', 'control', 'columns', 'row'].map(cls).join(', ')}, ${cls('inline')} > span, ${cls('tags')} > span, ${cls('list')} > li) > *${later}`,
       { 'margin-top': 0 },
     ),
   )
@@ -344,6 +362,7 @@ export function defineStyles<Name extends string, Control extends string = never
         border: 0,
       }),
       `${selector} { font: inherit; color: inherit; background: none; cursor: pointer; }`,
+      `${selector}${cls('tag')} { cursor: inherit; }`,
       locked(`${selector} > svg`, { flex: 'none', width: `${icon}px`, height: `${icon}px`, margin: `0 0 ${iconGap}px` }),
     )
   }
@@ -360,7 +379,7 @@ export function defineStyles<Name extends string, Control extends string = never
     const paddingTop = baseline - baselineOffset[spec.text]
     const paddingBottom = height - paddingTop - typed.leading
     if (paddingTop < 0 || paddingBottom < 0) throw new Error(`[type] fields.${kind} is too short for its text.`)
-    fields[kind] = { text: spec.text, label: spec.label, height, labelGap }
+    fields[kind] = { text: spec.text, label: spec.label, help: spec.help ?? spec.label, height, labelGap }
     const selector = cls(`field-${kind}`)
     rules.push(
       locked(selector, { ...column, ...bare }),

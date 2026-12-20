@@ -34,12 +34,5 @@ export const ui = defineStyles({
   elements: { h1: 'largeTitle', h2: 'title', p: 'body', li: 'body', small: 'caption' },
 })
 
-// Checks `<Text variant>`, `<Control kind>` and `<Field kind>` against the names above.
-declare module '../../src/register' {
-  interface Register {
-    system: typeof ui
-  }
-}
-
 /** The device, in points. */
 export const device = { width: 390, height: 844 }

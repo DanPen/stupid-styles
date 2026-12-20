@@ -1,4 +1,4 @@
-import { Columns, Control, Section, Split, Surface, Text, useType } from '../../src'
+import { Columns, Control, Section, Split, Surface, Text } from '../../src'
 import { topics } from './articles'
 import type { Article, Topic } from './articles'
 
@@ -18,7 +18,7 @@ export function Header({ count, minutes }: { count: number; minutes: number }) {
 export function TopicFilter({ value, onChange }: { value: Topic; onChange: (topic: Topic) => void }) {
   return (
     <Section>
-      <Columns className="segmented" role="tablist">
+      <Columns joined className="segmented" role="tablist">
         {topics.map((topic) => (
           <Control
             key={topic}
@@ -98,49 +98,10 @@ const TABS = [
 
 export function TabBar() {
   return (
-    <Columns as="nav" className="tab-bar">
+    <Columns joined as="nav" className="tab-bar">
       {TABS.map(({ label, icon }, i) => (
         <Control key={label} kind="tab" label={label} icon={icon} aria-current={i === 0 ? 'page' : undefined} />
       ))}
     </Columns>
-  )
-}
-
-export function Notes({ grid, onGridChange }: { grid: boolean; onGridChange: (shown: boolean) => void }) {
-  const { system } = useType()
-  return (
-    <aside className="mobile-notes">
-      <label className="grid-toggle">
-        <input type="checkbox" checked={grid} onChange={(e) => onGridChange(e.target.checked)} />
-        Show grid <kbd>G</kbd>
-      </label>
-      <p>
-        A line every {system.grid}pt. Every baseline is marked in magenta and sits on one; so does the top of every
-        capital, where the shading starts. No component on this screen is given a size: all spacing comes from the
-        style sheet.
-      </p>
-
-      <h3>Type scale</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>Style</th>
-            <th>Cap height</th>
-            <th>Font size</th>
-            <th>Leading</th>
-          </tr>
-        </thead>
-        <tbody>
-          {Object.values(system.styles).map((style) => (
-            <tr key={style.name}>
-              <td>{style.name}</td>
-              <td>{style.capHeight}</td>
-              <td>{style.fontSize.toFixed(2)}</td>
-              <td>{style.leading}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </aside>
   )
 }

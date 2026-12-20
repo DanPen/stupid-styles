@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { checkGrid, expectOnGrid } from '../src/testing'
 
-for (const view of ['mobile', 'gallery', 'readme']) {
+for (const view of ['mobile', 'gallery', 'readme', 'dashboard', 'pricing', 'chat']) {
   test(`${view} is on the grid`, async ({ page }) => {
     await page.goto(`/#${view}`)
     await expectOnGrid(page)
@@ -13,6 +13,15 @@ test('the gallery stays on the grid in a narrow window', async ({ page }) => {
   await page.goto('/#gallery')
   await expectOnGrid(page)
 })
+
+for (const view of ['dashboard', 'pricing']) {
+  test(`${view} stacks its columns in a narrow window, still on the grid`, async ({ page }) => {
+    await page.setViewportSize({ width: 420, height: 800 })
+    await page.goto(`/#${view}`)
+    await expect(page.locator('[class*="--stack"]').first()).toBeVisible()
+    await expectOnGrid(page)
+  })
+}
 
 test('the long list stays on the grid when scrolled', async ({ page }) => {
   await page.goto('/#gallery')
@@ -51,3 +60,25 @@ test.describe('the check catches what escapes', () => {
     expect(roots[0].problems.map((problem) => problem.kind)).toContain('stray')
   })
 })
+
+// A block of ragged text should not end on a stranded word or two. Justified text is left out:
+// there, pulling a word down can open holes in the line above, which is worse.
+for (const [view, width] of [['chat', 1100], ['chat', 400], ['gallery', 1100], ['gallery', 400], ['pricing', 1100], ['dashboard', 420]] as const) {
+  test(`${view} at ${width}px has no stranded last lines`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto(`/#${view}`)
+    await checkGrid(page)
+    const stranded = await page.evaluate(() => {
+      const found: string[] = []
+      for (const block of document.querySelectorAll('[data-type-system]')) {
+        const lines = [...block.querySelectorAll<HTMLElement>(':scope > [class$="--line"]')]
+        if (lines.length < 2 || lines.some((line) => line.style.wordSpacing)) continue
+        const range = document.createRange()
+        range.selectNodeContents(lines[lines.length - 1])
+        if (range.getBoundingClientRect().width < block.getBoundingClientRect().width * 0.25) found.push(lines[lines.length - 1].textContent ?? '')
+      }
+      return found
+    })
+    expect(stranded).toEqual([])
+  })
+}

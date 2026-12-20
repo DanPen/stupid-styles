@@ -8,12 +8,13 @@ import {
   Section,
   Surface,
   Table,
+  Tags,
   Text,
   TypeProvider,
   VirtualList,
-  useGridToggle,
   useViewport,
 } from '../../src'
+import { Stage } from '../Stage'
 import { maxWidth, page } from './ui'
 import './gallery.css'
 
@@ -40,15 +41,12 @@ const renderRelease = (release: (typeof releases)[number]) => (
 
 /** Every component of the library on one page. There is not one size in this file. */
 function Gallery() {
-  const [grid, setGrid] = useGridToggle()
   const viewport = useViewport()
   return (
     <TypeProvider system={page}>
-      <div className="gallery">
-        <label className="gallery-toggle">
-          <input type="checkbox" checked={grid} onChange={(e) => setGrid(e.target.checked)} /> Show grid (G)
-        </label>
-        <Frame className="gallery-page" width={Math.min(maxWidth, viewport.width)} grid={grid}>
+      <Stage title="Components" note="Everything the library has, on one page that follows the width of the window.">
+        {(grid) => (
+        <Frame className="gallery-page" width={Math.min(maxWidth, viewport.width - 32)} grid={grid}>
           <Section>
             <h1>Components</h1>
             <p className="muted">
@@ -96,18 +94,19 @@ function Gallery() {
               <Icon>{star}</Icon>
               Featured this week
             </Inline>
-            <Inline variant="label" className="tags">
+            <Tags kind="tag" className="tags">
               {tags}
-            </Inline>
+            </Tags>
           </Section>
 
           <Section>
             <hr />
             <h2>Forms</h2>
+            <p className="muted">A strong label, what you type, and quiet help underneath: three levels, set by the style sheet.</p>
             <Surface className="card">
-              <Field kind="text" label="Email" placeholder="ada@example.com" help="We only use it to sign you in." />
               <Field kind="text" label="Name" defaultValue="Ada Lovelace" />
-              <Control kind="button" label="Continue" className="button" />
+              <Field kind="text" label="Email" placeholder="ada@example.com" help="We only use it to sign you in." />
+              <Control kind="button" label="Create account" className="button" />
             </Surface>
           </Section>
 
@@ -139,7 +138,8 @@ function Gallery() {
             <VirtualList className="panel" items={releases} render={renderRelease} height={360} />
           </Section>
         </Frame>
-      </div>
+        )}
+      </Stage>
     </TypeProvider>
   )
 }

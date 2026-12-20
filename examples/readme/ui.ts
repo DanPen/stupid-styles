@@ -36,5 +36,5 @@ export const ui = defineStyles({
   elements: { h2: 'title', p: 'body', li: 'body', small: 'caption' },
 })
 
-// The README registers its system here for type checking. An app can register only one,
-// and these examples register the mobile one (examples/mobile/ui.ts), which has these names too.
+// The README registers its system here for type checking. These examples register all of
+// theirs together, in examples/register.ts.

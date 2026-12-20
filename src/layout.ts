@@ -52,6 +52,14 @@ export function blockHeight(style: ResolvedStyle, lineCount: number) {
 
 const countSpaces = (text: string) => text.split(' ').length - 1
 
+/** A last line is a runt when it is under this share of the measure. */
+export const RUNT = 0.25
+
+/** Whether a block ends on a stranded word or two: what is loosely called a widow or an orphan. */
+function isRunt(lines: Line[], width: number) {
+  return lines.length > 1 && Number.isFinite(width) && lines[lines.length - 1].width < width * RUNT
+}
+
 function fontOf(style: ResolvedStyle, run: Run) {
   if (run.bold && run.italic) return style.fonts.boldItalic
   if (run.bold) return style.fonts.bold
@@ -151,6 +159,17 @@ export function layoutRuns(
       else low = mid
     }
     lines = linesAt(high)
+  } else if (isRunt(lines, width)) {
+    // A last line of a word or two looks stranded. Narrowing the measure to just under the widest
+    // line pushes a word down from it, and so on down the block, until the last line has company.
+    // The block must not gain a line for it, so its height is the same either way.
+    let attempt = lines
+    for (let i = 0; i < 16 && isRunt(attempt, width); i++) {
+      const next = linesAt(Math.max(...attempt.map((line) => line.width)) - 0.01)
+      if (next.length !== lines.length) break
+      attempt = next
+    }
+    if (!isRunt(attempt, width)) lines = attempt
   }
 
   if (options.justify) {

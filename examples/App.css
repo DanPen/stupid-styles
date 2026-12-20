@@ -1,6 +1,7 @@
 .views {
   display: flex;
   justify-content: center;
+  flex-wrap: wrap;
   gap: 4px;
   padding: 20px 16px;
 }
@@ -21,7 +22,114 @@
 }
 
 @media print {
+  /* Whatever else a class says about how it is displayed, on paper it is not. */
   .screen-only {
-    display: none;
+    display: none !important;
+  }
+}
+
+/* The frame around each example. */
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 16px 72px;
+}
+
+.stage-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  width: 100%;
+  max-width: 960px;
+  padding: 8px 4px 28px;
+}
+
+.stage-header h1 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.stage-header p {
+  margin: 4px 0 0;
+  max-width: 60ch;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.stage-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: none;
+}
+
+.stage-header label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.stage-header button {
+  padding: 6px 16px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--bg);
+  background: var(--text);
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.stage-header input {
+  accent-color: var(--accent);
+}
+
+.stage-header kbd {
+  padding: 1px 6px;
+  font: inherit;
+  font-size: 11px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.stage-body {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+/* Paint shared by the examples: a sheet of paper for a page to sit on. */
+.sheet-paint {
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 20px;
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 24px 48px -24px rgb(0 0 0 / 0.18);
+  overflow: hidden;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* Help text under a field is quieter than its label. */
+[data-type-part='help'] {
+  color: var(--muted);
+}
+
+/* On paper there is only the example. */
+@media print {
+  .stage,
+  .stage-body {
+    display: block;
+    padding: 0;
   }
 }
