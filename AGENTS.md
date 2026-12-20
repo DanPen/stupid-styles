@@ -22,7 +22,22 @@ convenient.
    can paint but cannot move anything.
 4. **Hard to misuse.** A mistake should be a thrown error that says what to do
    instead, not a layout that is quietly off. Keep error messages that way.
-5. **Examples contain no sizes.** Screens in `examples/` are composition only;
+5. **No flex or grid inside a `<Frame>`.** Users and examples never write
+   `display: flex` or `display: grid` for anything in a frame; the library
+   locks those declarations on its elements. (The chrome around an example,
+   such as `examples/Stage.tsx`, is outside the frame and is ordinary CSS.)
+   Arrangements come from components: `Frame`, `Section` and `Surface` stack,
+   `Columns` makes equal columns that stack when narrow (`joined` for touching
+   ones), `Split` puts text at both ends of a line, `Inline` and `Tags` wrap
+   small things into rows, `Table` sets data, and `footer` pins to the bottom.
+   The README section "Layout without flex and grid" lists what is not
+   supported yet: unequal columns, a wrapping card grid, a row of arbitrary
+   components, alignment, and several button patterns. When a design needs one
+   of those, do not fake it with CSS in an example. Add a component to `src/`
+   that takes content and no sizes, works out its widths and heights by
+   arithmetic, registers a height rule in `measures`, and is covered by the
+   e2e tests; or tell the user it is not supported.
+6. **Examples contain no sizes.** Screens in `examples/` are composition only;
    their sizes live in their `ui.ts` style sheets. Each example has its own
    folder, is shown inside `examples/Stage.tsx`, and adds its style sheet to
    `examples/register.ts`.

@@ -280,6 +280,35 @@ text, e.g. `(text) => hyphen.hyphenateSync(text)` with
 - **Rows for `VirtualList` are plain functions.** `render`, and any component
   of yours it uses, is called to work out heights, so it cannot use hooks.
 
+## Layout without flex and grid
+
+Inside a `<Frame>` you do not write `display: flex` or `display: grid`, and
+the library locks those declarations on its elements so that outside CSS
+can't either. Free-form flex and grid are how content leaves the baseline grid.
+Instead there is a fixed set of arrangements, each of which knows its widths
+and heights before it renders:
+
+| You want | Use |
+| --- | --- |
+| Things stacked, top to bottom | `Frame`, `Section`, `Surface` |
+| Equal columns that stack when narrow | `Columns` |
+| Touching columns: a segmented control, a tab bar | `Columns joined` |
+| Text at both ends of one line | `Split` |
+| Small things in a wrapping row | `Inline` (strings and icons), `Tags` |
+| Rows and columns of data | `Table` |
+| Something pinned to the bottom | `footer` on `Frame` or `Surface` |
+
+Not supported yet. If a design needs one of these, it needs a new component
+in the library, not a flex or grid rule in your CSS:
+
+- Unequal columns, such as a sidebar beside a main area.
+- A grid of cards that wraps onto several rows, or a card that spans columns.
+- A row of arbitrary components: two buttons side by side, an avatar beside text.
+- Centring or right-aligning anything but the text of a table column.
+- A line with content at both ends that is not plain text, such as a title and a button.
+- On buttons: an icon beside the label, icon-only buttons, links that look
+  like buttons, a full-width button with side padding, and labels longer than one line.
+
 ## Checking the grid
 
 `<Frame grid>` draws the baseline grid and column guides, and marks the
@@ -346,6 +375,8 @@ it. If your agent builds screens with the library, give it these rules:
 - Never write margin, padding, gap, height or line-height, in CSS or in props.
   Every size goes in the style sheet (defineStyles), in whole grid steps.
 - CSS is for paint only: colour, background, radius, shadow.
+- Inside a Frame, never write display: flex or display: grid. Arrange things with Columns, Split,
+  Inline, Tags, Table and footer. If none fits, say so; do not work around it in CSS.
 - After changing a screen, run its grid test (expectOnGrid) and fix what it reports.
 ```
 
